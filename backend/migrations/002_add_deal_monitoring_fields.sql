@@ -1,0 +1,7 @@
+ALTER TABLE files ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE files ADD COLUMN IF NOT EXISTS last_checked_at TIMESTAMPTZ;
+ALTER TABLE files ADD COLUMN IF NOT EXISTS max_retries INTEGER NOT NULL DEFAULT 3;
+ALTER TABLE files ADD COLUMN IF NOT EXISTS original_cid VARCHAR(255);
+
+CREATE INDEX IF NOT EXISTS idx_files_deal_status ON files(deal_status);
+CREATE INDEX IF NOT EXISTS idx_files_last_checked_at ON files(last_checked_at);

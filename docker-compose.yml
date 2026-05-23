@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ipfs_user
+      POSTGRES_PASSWORD: ipfs_password
+      POSTGRES_DB: ipfs_storage
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ipfs_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ipfs-node1:
+    image: ipfs/go-ipfs:v0.18.1
+    ports:
+      - "5001:5001"
+      - "8080:8080"
+    volumes:
+      - ipfs1_data:/data/ipfs
+    environment:
+      - IPFS_PROFILE=server
+
+  ipfs-node2:
+    image: ipfs/go-ipfs:v0.18.1
+    ports:
+      - "5002:5001"
+      - "8081:8080"
+    volumes:
+      - ipfs2_data:/data/ipfs
+    environment:
+      - IPFS_PROFILE=server
+
+  ipfs-node3:
+    image: ipfs/go-ipfs:v0.18.1
+    ports:
+      - "5003:5001"
+      - "8082:8080"
+    volumes:
+      - ipfs3_data:/data/ipfs
+    environment:
+      - IPFS_PROFILE=server
+
+  lotus:
+    image: filecoin/lotus:latest
+    ports:
+      - "1234:1234"
+    volumes:
+      - lotus_data:/root/.lotus
+    entrypoint: ["sleep", "infinity"]
+
+volumes:
+  postgres_data:
+  ipfs1_data:
+  ipfs2_data:
+  ipfs3_data:
+  lotus_data:
